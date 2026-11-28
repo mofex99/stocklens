@@ -1,22 +1,45 @@
 import math 
 import yfinance as yf
 import pandas as pd
+from services.exceptions import InvalidTickerError, StockServiceError
+from yfinance.exceptions import YFRateLimitError
+
 
 
 # retrieve company information
 def get_company_info(ticker):
     ticker = ticker.strip().upper()
 
-    stock = yf.Ticker(ticker)
-    info = stock.info
+    try:
+        stock = yf.Ticker(ticker)
+        info = stock.info
+
+    except YFRateLimitError as error:
+        raise StockServiceError(
+            "Yahoo Finance rate limit exceeded. Try again later."
+        ) from error
+
+    except Exception as error:
+        raise StockServiceError(
+            "Unable to retrieve stock information."
+        ) from error
+
+    if not info:
+        raise StockServiceError(
+            "No stock information returned."
+        )
+
+    if not info.get("longName") and not info.get("shortName"):
+        raise InvalidTickerError(
+            f"Stock ticker {ticker} could not be found."
+        )
 
     return {
         "ticker": ticker,
-        "companyName": info.get("longName"),
+        "companyName": info.get("longName") or info.get("shortName"),
         "industry": info.get("industry"),
         "peRatio": info.get("trailingPE")
     }
-
 
 # retrieve annual net income using pandas dataframe
 def get_annual_net_income(ticker):
@@ -49,6 +72,7 @@ def get_annual_net_income(ticker):
 
     if not math.isfinite(recent) or not math.isfinite(previous):
         return None
+    # no  infinite or NaN numeric values 
 
     return {
         "recentYear": net_income.index[0].year,
