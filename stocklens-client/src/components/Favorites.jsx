@@ -19,8 +19,11 @@ function Favorites({
       : stocks.filter((stock) => stock.industry === industry)
 
   return (
-    <section aria-label="Favorite stocks">
-      <h2>My Favorite Stocks</h2>
+    <section className="favorites-section" aria-label="Favorite stocks">
+      <div className="favorites-header">
+        <h2>My Favorite Stocks</h2>
+        <p>Your saved stocks, grouped by the industry filter.</p>
+      </div>
 
       <IndustryFilter
         industry={industry}
@@ -28,27 +31,33 @@ function Favorites({
         onChange={onIndustryChange}
       />
 
-      {error && <p role="alert">Error: {error}</p>}
+      {error && <p className="feedback favorites-error" role="alert">Error: {error}</p>}
 
       {loading ? (
-        <p role="status">Loading favorites...</p>
+        <p className="feedback" role="status">Loading favorites...</p>
       ) : filteredStocks.length === 0 ? (
-        <p>No favorite stocks found.</p>
+        <p className="empty-state">No favorite stocks found.</p>
       ) : (
-        filteredStocks.map((stock) => (
-          <article key={stock.ticker}>
-            <h3>{stock.ticker} - {stock.companyName}</h3>
+        <div className="favorites-list">
+          {filteredStocks.map((stock) => (
+            <article className="favorite-item" key={stock.ticker}>
+              <div>
+                <h3>{stock.ticker} - {stock.companyName}</h3>
 
-            <p>Industry: {stock.industry}</p>
-            <p>Growth: {stock.growthRate}%</p>
-            <p>P/E: {stock.peRatio}</p>
-            <p>PEG: {stock.pegRatio}</p>
+                <p>
+                  {stock.industry} | Growth {stock.growthRate}% | P/E {stock.peRatio} | PEG {stock.pegRatio}
+                </p>
+              </div>
 
-            <button onClick={() => onRemove(stock.ticker)}>
-              Remove Favorite
-            </button>
-          </article>
-        ))
+              <button
+                className="button-secondary"
+                onClick={() => onRemove(stock.ticker)}
+              >
+                Remove Favorite
+              </button>
+            </article>
+          ))}
+        </div>
       )}
     </section>
   )

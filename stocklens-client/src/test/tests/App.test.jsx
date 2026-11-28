@@ -39,11 +39,18 @@ describe('App', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders the stock search and favorites areas', () => {
+  it('shows Home by default and switches to the Favorites tab', async () => {
+    const user = userEvent.setup()
     render(<App />)
 
     expect(screen.getByRole('heading', { name: 'StockLens' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByLabelText(/stock ticker/i)).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Favorite stocks' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Favorites' }))
+
+    expect(screen.getByRole('button', { name: 'Favorites' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('region', { name: 'Favorite stocks' })).toBeInTheDocument()
   })
 
@@ -59,6 +66,7 @@ describe('App', () => {
 
     const user = userEvent.setup()
     render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Favorites' }))
 
     const favorites = screen.getByRole('region', { name: 'Favorite stocks' })
     expect(await within(favorites).findByText(/AAPL/)).toBeInTheDocument()
@@ -109,6 +117,7 @@ describe('App', () => {
     await user.type(screen.getByLabelText(/stock ticker/i), 'AAPL')
     await user.click(screen.getByRole('button', { name: 'Search' }))
     await user.click(await screen.findByRole('button', { name: 'Add to Favorites' }))
+    await user.click(screen.getByRole('button', { name: 'Favorites' }))
 
     const favorites = screen.getByRole('region', { name: 'Favorite stocks' })
     expect(await within(favorites).findByText(/AAPL/)).toBeInTheDocument()
