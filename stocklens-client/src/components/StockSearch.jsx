@@ -14,17 +14,18 @@ function StockSearch({ onSearch, loading }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor="ticker">Stock ticker</label>
-
-      <input
-        id="ticker"
-        name="ticker"
-        type="text"
-        placeholder="Enter ticker (e.g. AAPL)"
-        value={ticker}
-        onChange={(e) => setTicker(e.target.value)}
-      />
+    <form className="stock-search-form" onSubmit={handleSubmit}>
+      <label className="ticker-field" htmlFor="ticker">
+        Stock ticker
+        <input
+          id="ticker"
+          name="ticker"
+          type="text"
+          placeholder="Enter ticker (e.g. AAPL)"
+          value={ticker}
+          onChange={(e) => setTicker(e.target.value)}
+        />
+      </label>
 
       <button type="submit" disabled={loading || !ticker.trim()}>
         {loading ? 'Searching...' : 'Search'}

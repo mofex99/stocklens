@@ -19,6 +19,7 @@ function App() {
   const [favoritesRevision, setFavoritesRevision] = useState(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [activePage, setActivePage] = useState('home')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -90,31 +91,66 @@ function App() {
   }
 
   return (
-    <main>
-      <h1>StockLens</h1>
-      <p>Research stocks using financial growth and valuation metrics.</p>
+    <main className="app">
+      <header className="app-header">
+        <div className="brand-mark" aria-hidden="true">SL</div>
+        <div>
+          <p className="eyebrow">Stock research</p>
+          <h1>StockLens</h1>
+          <p className="subtitle">
+            Research stocks using growth and valuation metrics.
+          </p>
+        </div>
+      </header>
 
-      <StockSearch
-        onSearch={handleSearch}
-        loading={loading}
-      />
+      <nav className="page-tabs" aria-label="Main navigation">
+        <button
+          type="button"
+          className="page-tab"
+          aria-current={activePage === 'home' ? 'page' : undefined}
+          onClick={() => setActivePage('home')}
+        >
+          Home
+        </button>
+        <button
+          type="button"
+          className="page-tab"
+          aria-current={activePage === 'favorites' ? 'page' : undefined}
+          onClick={() => setActivePage('favorites')}
+        >
+          Favorites
+        </button>
+      </nav>
 
-      <StockResults
-        stock={stock}
-        error={error}
-        loading={loading}
-        onFavorite={handleFavorite}
-      />
+      <div className="page-panel" hidden={activePage !== 'home'}>
+        <section className="search-panel" aria-label="Stock search">
+          <div className="section-heading">
+            <p className="eyebrow">Home</p>
+            <h2>Find a stock</h2>
+            <p>Enter a ticker to review its growth and valuation.</p>
+          </div>
+          <StockSearch onSearch={handleSearch} loading={loading} />
+        </section>
 
-      <Favorites
-        stocks={favorites}
-        industries={industries}
-        industry={industry}
-        loading={favoritesLoading}
-        error={favoritesError}
-        onIndustryChange={handleIndustryChange}
-        onRemove={handleRemove}
-      />
+        <StockResults
+          stock={stock}
+          error={error}
+          loading={loading}
+          onFavorite={handleFavorite}
+        />
+      </div>
+
+      <div className="page-panel" hidden={activePage !== 'favorites'}>
+        <Favorites
+          stocks={favorites}
+          industries={industries}
+          industry={industry}
+          loading={favoritesLoading}
+          error={favoritesError}
+          onIndustryChange={handleIndustryChange}
+          onRemove={handleRemove}
+        />
+      </div>
     </main>
   )
 }
