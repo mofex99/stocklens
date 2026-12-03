@@ -1,4 +1,4 @@
-
+import favoritesRouter from "./routes/favorites.js";
 import express from "express";
 import cors from "cors";
 import { getStockData } from "./services/stockService.js";
@@ -12,6 +12,7 @@ const app = express();
 
 app.use(cors());  //frontend can access the backend api
 app.use(express.json());
+app.use("/api/favorites", favoritesRouter);
 
 app.get("/api/health", (req, res) => {
     res.status(200).json({
