@@ -1,0 +1,32 @@
+services:
+  api:
+    build: ./server
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: "3001"
+      STOCK_SERVICE_URL: http://stock-service:5001
+      DYNAMODB_ENDPOINT: http://dynamodb-local:8000
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: local
+      AWS_SECRET_ACCESS_KEY: local
+    depends_on:
+      - stock-service
+      - dynamodb-local
+
+  stock-service:
+    build: ./server/stock-service
+    ports:
+      - "5001:5001"
+
+  dynamodb-local:
+    build: ./dynamodb
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath ./data"
+    working_dir: /home/dynamodblocal
+    ports:
+      - "8000:8000"
+    volumes:
+      - dynamodb-data:/home/dynamodblocal/data
+
+volumes:
+  dynamodb-data:
