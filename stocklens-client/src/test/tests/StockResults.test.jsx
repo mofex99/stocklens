@@ -28,9 +28,9 @@ describe('StockResults Component', () => {
       <StockResults stock={mockStock} onFavorite={vi.fn()} />
     )
 
-    expect(screen.getByText('25%')).toBeInTheDocument()
-    expect(screen.getByText('20')).toBeInTheDocument()
-    expect(screen.getByText('0.8')).toBeInTheDocument()
+    expect(screen.getByText('25.00%')).toBeInTheDocument()
+    expect(screen.getByText('20.00')).toBeInTheDocument()
+    expect(screen.getByText('0.80')).toBeInTheDocument()
   })
 
   it('displays an error for an invalid stock', () => {
