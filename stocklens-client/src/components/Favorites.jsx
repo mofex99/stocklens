@@ -1,4 +1,5 @@
 import IndustryFilter from './IndustryFilter'
+import { formatMetric } from '../utils/formatMetrics'
 
 function Favorites({
   stocks,
@@ -45,7 +46,10 @@ function Favorites({
                 <h3>{stock.ticker} - {stock.companyName}</h3>
 
                 <p>
-                  {stock.industry} | Growth {stock.growthRate}% | P/E {stock.peRatio} | PEG {stock.pegRatio}
+                  {stock.industry} |
+                  Growth {formatMetric(stock.growthRate, '%')} |
+                  P/E {formatMetric(stock.peRatio)} |
+                  PEG {formatMetric(stock.pegRatio)}
                 </p>
               </div>
 

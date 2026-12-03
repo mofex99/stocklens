@@ -1,3 +1,5 @@
+import { formatMetric } from '../utils/formatMetrics'
+
 function StockResults({ stock, error, loading, onFavorite }) {
   if (loading) {
     return <p className="feedback" role="status">Loading stock information...</p>
@@ -27,24 +29,30 @@ function StockResults({ stock, error, loading, onFavorite }) {
       <div className="metrics">
         <div className="metric">
           <p>Growth Rate</p>
-          <strong>{stock.growthRate}%</strong>
+          <strong>{formatMetric(stock.growthRate, '%')}</strong>
         </div>
 
         <div className="metric">
           <p>P/E Ratio</p>
-          <strong>{stock.peRatio}</strong>
+          <strong>{formatMetric(stock.peRatio)}</strong>
         </div>
 
         <div className="metric">
           <p>PEG Ratio</p>
-          <strong>{stock.pegRatio}</strong>
+          <strong>{formatMetric(stock.pegRatio)}</strong>
         </div>
       </div>
 
-      <p className={`valuation-note ${stock.pegRatio < 1 ? 'positive' : ''}`}>
-        {stock.pegRatio < 1
-          ? 'Growth exceeds P/E ratio'
-          : 'P/E ratio is greater than or equal to growth'}
+      <p className={`valuation-note ${
+  Number.isFinite(stock.pegRatio) && stock.pegRatio < 1
+          ? 'positive'
+          : ''
+      }`}>
+        {!Number.isFinite(stock.pegRatio)
+          ? 'Insufficient data for valuation'
+          : stock.pegRatio < 1
+            ? 'Growth exceeds P/E ratio'
+            : 'P/E ratio is greater than or equal to growth'}
       </p>
 
       <button className="primary-button" onClick={() => onFavorite(stock)}>
